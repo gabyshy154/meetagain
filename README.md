@@ -1,7 +1,7 @@
 # MeetAgain – `split-api` branch
 
 **Group 5 – Ctrl + Alt + Elite** (IT 3206N)
-Neil Francis Gabisay · Humprey Manango · Jericho Andreou · Gabriel Sabang
+Neil Francis Gabisay (Backend Lead) · Gabriel Sabang (Frontend Lead) · Humphrey Manango (Frontend/Feature Developer) · Jericho Andreou (Backend/Algorithm Developer)
 
 MeetAgain helps friends find a time to meet. This branch separates the Blazor frontend from a dedicated backend API server.
 
@@ -13,6 +13,8 @@ MeetAgain helps friends find a time to meet. This branch separates the Blazor fr
 
 Last updated: November 30, 2026
 
+**Summary:** the frontend and backend API separation is complete in code and tested; the remaining step is deploying the API to its own Elastic Beanstalk environment and switching the live site over.
+
 | Area | Status |
 |---|---|
 | Original app (all 6 checkpoints) | Complete, live on AWS Elastic Beanstalk (`single-app-final` tag) |
@@ -23,9 +25,11 @@ Last updated: November 30, 2026
 | API with a valid token | Done: 28 automated checks with two test accounts (friends, availability, best times, meetup create/RSVP/edit/delete, notifications, permission checks) |
 | Browser tests | Done: login and all 8 pages load for both test accounts in Chrome, no errors (also fixed the always-visible "An unhandled error has occurred" banner) |
 | Stage D changes committed | Done (`3ad03c7`) |
+| Nov 30 changes (API fixes, health endpoint, CORS, UI redesign, README) | Not yet committed |
 | Meetup invitees limited to the caller's friends; RSVP status limited to `accepted`/`declined`/`maybe` | Done in code |
 | Anonymous `/` endpoint for Elastic Beanstalk health checks | Done |
 | CORS policy (`Cors:AllowedOrigins`, none allowed by default) | Done in code |
+| UI redesign (brand palette, logo, icons instead of emoji) | Done, see [UI design](#ui-design) |
 | Deployment zips (`publish/meetagain-api.zip`, `publish/meetagain-web.zip`, each with a Procfile) | Built locally |
 | API deployed as its own Elastic Beanstalk environment | Not started |
 | Web environment pointed at the API (`Api__BaseUrl`) | Not started |
@@ -41,6 +45,7 @@ The production site is unchanged: it still runs the old single app until the API
 ```
 MeetAgain-neil/
 ├── MeetAgain.Server   Blazor Server web app (UI only, no database access)
+│                      wwwroot/css/site.css = theme, wwwroot/assets = logo and favicon
 ├── MeetAgain.Api      ASP.NET Core Web API (business logic, token verification, Firestore)
 └── MeetAgain.Shared   Request/response models used by both projects
 ```
@@ -79,7 +84,15 @@ The two servers communicate over plain HTTP with JSON (`HttpClient` via `IHttpCl
 
 The web app starts only if all three are set. It needs no service-account key.
 
-**API (`MeetAgain.Api`)** needs the Firebase service-account credentials. Never commit them to the repository. On AWS they are supplied as Elastic Beanstalk environment properties (Secrets Manager is planned).
+**API (`MeetAgain.Api`)**
+
+| Setting | Purpose |
+|---|---|
+| `FIREBASE_CREDENTIALS_B64` | Base64 of the Firebase service-account JSON (AWS). On a laptop, `Firebase:CredentialsFile` points to a local file instead |
+| `Firebase:ProjectId` | Firestore project and token issuer/audience (`meetagain-50f2b`) |
+| `Cors:AllowedOrigins` | Optional. Browser origins of other websites allowed to call the API (e.g. `Cors__AllowedOrigins__0=https://site.com`). None by default; the Blazor app calls server-to-server and doesn't need it |
+
+Never commit the service-account credentials to the repository. On AWS they are supplied as Elastic Beanstalk environment properties (Secrets Manager is planned).
 
 ---
 
@@ -110,7 +123,7 @@ To call protected endpoints, sign in to Firebase (`accounts:signInWithPassword`)
 
 ## API endpoints
 
-All endpoints require a valid Firebase ID token except `/health`.
+All endpoints require a valid Firebase ID token except `/` and `/health`.
 
 ### Program.cs (minimal APIs)
 
@@ -194,6 +207,8 @@ All endpoints require a valid Firebase ID token except `/health`.
 - `POST /api/meetups/{id}/respond` returns 400 unless the status is `accepted`, `declined` or `maybe`.
 
 **Known items to review**
+- Scheduling algorithm: if one participant has a meetup at a given time, every participant is treated as busy then (the conflict check does not filter by person).
+- `POST /api/availability/best-times` accepts any user IDs, so it could reveal a non-friend's free times. It should be limited to the caller and their friends.
 - Blazor's protected browser storage uses ASP.NET Data Protection keys that live on the instance's disk by default, so users are signed out after a redeploy or when running more than one instance.
 - If the web environment ever runs on more than one instance, the load balancer needs sticky sessions because Blazor Server keeps a SignalR connection to one instance.
 
@@ -227,6 +242,18 @@ dotnet publish MeetAgain.Server -c Release -o publish/web
 
 ---
 
+## UI design
+
+- **Palette (from the proposal deck):** cream `#F7ECDF` background, deep olive `#1F2019`, mustard `#FBB800`, sage `#5E6650`. Defined as CSS variables at the top of the "DESIGN REFRESH" block in `MeetAgain.Server/wwwroot/css/site.css`; dark mode included.
+- **Typography:** Bricolage Grotesque (headings), Inter (body), from Google Fonts.
+- **Icons:** Bootstrap Icons instead of emoji.
+- **Logo:** `wwwroot/assets/meetAgain.png` in the header, landing page, dashboard and login/register; favicon `wwwroot/assets/meetAgainIcon.ico`.
+- **Landing page and Dashboard:** olive welcome panels with the "Friends · Reliable · Connection · Together" pills; dashboard stat tiles use the deck colours.
+- **Availability Settings:** pill-shaped section headers (`section-pill` with `pill-olive`, `pill-sage`, `pill-mustard`, `pill-cream`).
+- Fixed: the "An unhandled error has occurred" banner was always visible because its hiding rule lived in `app.css`, which the app does not load.
+
+---
+
 ## Stack
 
-.NET 9 · ASP.NET Core Blazor Server · ASP.NET Core Web API · Firebase Authentication · Cloud Firestore · AWS Elastic Beanstalk · Amazon CloudWatch
+.NET 9 · ASP.NET Core Blazor Server · ASP.NET Core Web API · Firebase Authentication · Cloud Firestore · AWS Elastic Beanstalk · Amazon CloudWatch · Bootstrap 5 · Bootstrap Icons
