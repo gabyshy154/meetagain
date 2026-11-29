@@ -242,18 +242,6 @@ dotnet publish MeetAgain.Server -c Release -o publish/web
 
 ---
 
-## UI design
-
-- **Palette (from the proposal deck):** cream `#F7ECDF` background, deep olive `#1F2019`, mustard `#FBB800`, sage `#5E6650`. Defined as CSS variables at the top of the "DESIGN REFRESH" block in `MeetAgain.Server/wwwroot/css/site.css`; dark mode included.
-- **Typography:** Bricolage Grotesque (headings), Inter (body), from Google Fonts.
-- **Icons:** Bootstrap Icons instead of emoji.
-- **Logo:** `wwwroot/assets/meetAgain.png` in the header, landing page, dashboard and login/register; favicon `wwwroot/assets/meetAgainIcon.ico`.
-- **Landing page and Dashboard:** olive welcome panels with the "Friends · Reliable · Connection · Together" pills; dashboard stat tiles use the deck colours.
-- **Availability Settings:** pill-shaped section headers (`section-pill` with `pill-olive`, `pill-sage`, `pill-mustard`, `pill-cream`).
-- Fixed: the "An unhandled error has occurred" banner was always visible because its hiding rule lived in `app.css`, which the app does not load.
-
----
-
 ## Stack
 
 .NET 9 · ASP.NET Core Blazor Server · ASP.NET Core Web API · Firebase Authentication · Cloud Firestore · AWS Elastic Beanstalk · Amazon CloudWatch · Bootstrap 5 · Bootstrap Icons
