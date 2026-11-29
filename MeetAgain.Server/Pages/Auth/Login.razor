@@ -6,7 +6,6 @@
 <div class="auth-container">
     <div class="auth-card fade-in">
         <div class="auth-header">
-            <!-- CHANGED: custom logo image instead of 🤝 emoji -->
             <div class="auth-logo">
                 <img src="/assets/meetAgain.png" alt="MeetAgain" class="logo-img" />
             </div>
@@ -17,7 +16,7 @@
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <div class="alert alert-error">
-                <span class="alert-icon">⚠️</span>
+                <span class="alert-icon"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span>
                 <span>@errorMessage</span>
             </div>
         }
@@ -25,7 +24,7 @@
         @if (!string.IsNullOrEmpty(successMessage))
         {
             <div class="alert alert-success">
-                <span class="alert-icon">✅</span>
+                <span class="alert-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
                 <span>@successMessage</span>
             </div>
         }
@@ -36,7 +35,7 @@
             <div class="form-group">
                 <label for="email">Email Address</label>
                 <div class="input-with-icon">
-                    <span class="input-icon">📧</span>
+                    <span class="input-icon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
                     <InputText id="email"
                                @bind-Value="model.Email"
                                class="form-control"
@@ -49,7 +48,7 @@
             <div class="form-group">
                 <label for="password">Password</label>
                 <div class="input-with-icon">
-                    <span class="input-icon">🔒</span>
+                    <span class="input-icon"><i class="bi bi-lock" aria-hidden="true"></i></span>
                     <InputText id="password"
                                @bind-Value="model.Password"
                                class="form-control"
@@ -103,7 +102,7 @@
             @if (!string.IsNullOrEmpty(resetMessage))
             {
                 <div class="alert @(resetSuccess ? "alert-success" : "alert-error")" style="margin-bottom: 1rem;">
-                    <span class="alert-icon">@(resetSuccess ? "✅" : "⚠️")</span>
+                    <span class="alert-icon"><i class="bi @(resetSuccess ? "bi-check-circle" : "bi-exclamation-circle")" aria-hidden="true"></i></span>
                     <span>@resetMessage</span>
                 </div>
             }
@@ -115,7 +114,7 @@
             <div class="form-group" style="margin-bottom: 1.25rem;">
                 <label for="resetEmail">Email Address</label>
                 <div class="input-with-icon">
-                    <span class="input-icon">📧</span>
+                    <span class="input-icon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
                     <input id="resetEmail"
                            type="email"
                            class="form-control"
@@ -158,7 +157,7 @@
     .auth-card {
         background: var(--surface);
         border-radius: var(--radius-lg);
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.09);
+        box-shadow: none;
         padding: clamp(1.5rem, 4vw, 3rem);
         width: 100%;
         max-width: 470px;
@@ -170,16 +169,23 @@
         margin-bottom: 2rem;
     }
 
-    /* CHANGED: image logo container */
     .auth-logo {
         display: flex;
         justify-content: center;
         margin-bottom: 1rem;
     }
 
+    .auth-mark {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: var(--primary); color: var(--primary-text);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 1.15rem;
+    }
+
     .logo-img {
-        height: 72px;
+        height: 88px;
         width: auto;
+        border-radius: 20px;
         object-fit: contain;
     }
 

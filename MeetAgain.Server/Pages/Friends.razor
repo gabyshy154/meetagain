@@ -25,7 +25,7 @@ else
 {
     <!-- Header -->
     <div class="welcome-section fade-in">
-        <h1>👥 Friends</h1>
+        <h1> Friends</h1>
         <p>Manage your friend connections and requests</p>
     </div>
 
@@ -33,8 +33,8 @@ else
         
         <!-- Add Friend Card -->
         <div class="card fade-in">
-            <div class="card-header" style="background: var(--primary); color: white;">
-                <h2 class="card-title" style="color: white; margin: 0;">➕ Add Friend</h2>
+            <div class="card-header">
+                <h2 class="card-title"> Add Friend</h2>
             </div>
             <div class="card-body">
                 <EditForm Model="@searchEmail" OnValidSubmit="SearchAndSendRequest">
@@ -71,7 +71,7 @@ else
                         }
                         else
                         {
-                            <span>📤 </span>
+                            
                         }
                         Send Request
                     </button>
@@ -81,12 +81,12 @@ else
 
         <!-- Friend Requests Card -->
         <div class="card fade-in">
-            <div class="card-header" style="background: var(--warning); color: var(--gray-900);">
+            <div class="card-header">
                 <h2 class="card-title" style="color: var(--gray-900); margin: 0; display: flex; align-items: center; justify-content: space-between;">
-                    <span>📬 Friend Requests</span>
+                    <span>Friend Requests</span>
                     @if (friendRequests.Count > 0)
                     {
-                        <span class="badge" style="background: var(--danger); color: white; padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem;">
+                        <span class="badge" style="background: var(--gray-100); color: var(--ink); font-size: 0.75rem;">
                             @friendRequests.Count
                         </span>
                     }
@@ -96,7 +96,7 @@ else
                 @if (friendRequests.Count == 0)
                 {
                     <div style="text-align: center; padding: 2rem; color: var(--gray-500);">
-                        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📭</div>
+                        <div style="font-size: 3rem; margin-bottom: 0.5rem;"><i class="bi bi-inbox" aria-hidden="true"></i></div>
                         <p>No pending friend requests</p>
                     </div>
                 }
@@ -115,13 +115,13 @@ else
                                             style="flex: 1;"
                                             @onclick="() => AcceptRequest(request.FromUserId)"
                                             disabled="@processingRequests.Contains(request.FromUserId)">
-                                        ✓ Accept
+                                        Accept
                                     </button>
                                     <button class="btn btn-danger btn-sm" 
                                             style="flex: 1;"
                                             @onclick="() => RejectRequest(request.FromUserId)"
                                             disabled="@processingRequests.Contains(request.FromUserId)">
-                                        ✗ Reject
+                                        Decline
                                     </button>
                                 </div>
                             </div>
@@ -134,16 +134,16 @@ else
 
     <!-- Friends List -->
     <div class="card fade-in">
-        <div class="card-header" style="background: var(--success); color: white;">
-            <h2 class="card-title" style="color: white; margin: 0;">
-                👥 My Friends (@friends.Count)
+        <div class="card-header">
+            <h2 class="card-title">
+                 My Friends (@friends.Count)
             </h2>
         </div>
         <div class="card-body">
             @if (friends.Count == 0)
             {
                 <div class="empty-state">
-                    <div class="empty-state-icon">👤</div>
+                    <div class="empty-state-icon"><i class="bi bi-person" aria-hidden="true"></i></div>
                     <h3 class="empty-state-title">No Friends Yet</h3>
                     <p class="empty-state-description">
                         Start by adding friends using their email address above
@@ -155,9 +155,9 @@ else
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
                     @foreach (var friend in friends)
                     {
-                        <div style="border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; background: var(--surface); transition: all 0.2s;">
+                        <div style="border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; background: var(--surface);">
                             <div style="display: flex; align-items: center; margin-bottom: 1rem;">
-                                <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 600; margin-right: 1rem;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--gray-100); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 600; margin-right: 0.75rem; flex-shrink: 0;">
                                     @GetInitials(friend.Name)
                                 </div>
                                 <div style="flex: 1; min-width: 0;">
@@ -169,7 +169,7 @@ else
                                     </div>
                                 </div>
                             </div>
-                            <button class="btn btn-danger btn-sm" 
+                            <button class="btn btn-outline btn-sm" 
                                     style="width: 100%;"
                                     @onclick="() => ShowUnfriendConfirmation(friend)"
                                     disabled="@removingFriends.Contains(friend.Id)">
@@ -179,7 +179,7 @@ else
                                 }
                                 else
                                 {
-                                    <span>👋 </span>
+                                    
                                 }
                                 Unfriend
                             </button>
@@ -211,7 +211,7 @@ else
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline" @onclick="CancelUnfriend">Cancel</button>
                 <button type="button" class="btn btn-danger" @onclick="ConfirmUnfriend">
-                    👋 Unfriend
+                     Unfriend
                 </button>
             </div>
         </div>

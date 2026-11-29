@@ -16,7 +16,7 @@
 else
 {
     <div class="welcome-section fade-in">
-        <h1>📅 Calendar</h1>
+        <h1> Calendar</h1>
         <p>View all your meetups in a calendar format</p>
     </div>
 
@@ -27,23 +27,23 @@ else
                 <!-- Month Navigation -->
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <button class="btn btn-outline btn-sm" @onclick="PreviousMonth">
-                        ← Previous
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i> Previous
                     </button>
                     <h2 style="margin: 0; font-size: 1.25rem; min-width: 200px; text-align: center;">
                         @currentMonth.ToString("MMMM yyyy")
                     </h2>
                     <button class="btn btn-outline btn-sm" @onclick="NextMonth">
-                        Next →
+                        Next <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </button>
                 </div>
 
                 <!-- Filter & Actions -->
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     <button class="btn btn-outline btn-sm" @onclick="GoToToday">
-                        📍 Today
+                         Today
                     </button>
                     <a href="/create-meetup" class="btn btn-primary btn-sm">
-                        ➕ Create Meetup
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Create Meetup
                     </a>
                 </div>
             </div>
@@ -99,9 +99,9 @@ else
     @if (selectedDay != null && selectedDay.Meetups.Count > 0)
     {
         <div class="card fade-in" style="margin-top: 1.5rem;">
-            <div class="card-header" style="background: var(--primary); color: white;">
-                <h3 style="margin: 0; color: white;">
-                    📅 @selectedDay.Date.ToString("dddd, MMMM d, yyyy")
+            <div class="card-header">
+                <h3 style="margin: 0;">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i> @selectedDay.Date.ToString("dddd, MMMM d, yyyy")
                 </h3>
             </div>
             <div class="card-body">
@@ -130,17 +130,17 @@ else
                                         @meetup.Description
                                     </p>
                                     <div style="display: flex; gap: 1rem; font-size: 0.875rem; color: var(--gray-600);">
-                                        <span>🕐 @meetup.EventDateTime.ToLocalTime().ToString("h:mm tt")</span>
-                                        <span>👥 @meetup.ParticipantCount participant@(meetup.ParticipantCount != 1 ? "s" : "")</span>
+                                        <span><i class="bi bi-clock" aria-hidden="true"></i> @meetup.EventDateTime.ToLocalTime().ToString("h:mm tt")</span>
+                                        <span><i class="bi bi-people" aria-hidden="true"></i> @meetup.ParticipantCount participant@(meetup.ParticipantCount != 1 ? "s" : "")</span>
                                         @if (!string.IsNullOrEmpty(meetup.CreatorName) && !meetup.IsCreator)
                                         {
-                                            <span>👤 @meetup.CreatorName</span>
+                                            <span><i class="bi bi-person" aria-hidden="true"></i> @meetup.CreatorName</span>
                                         }
                                     </div>
                                 </div>
                                 <div>
                                     <span class="view-details-badge">
-                                        View Details →
+                                        View details <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                     </span>
                                 </div>
                             </div>
@@ -191,7 +191,7 @@ else
 
     .calendar-day.today {
         border: 2px solid var(--primary);
-        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        background: var(--gray-100);
     }
 
     .calendar-day.other-month {
@@ -260,12 +260,12 @@ else
     }
 
     .meetup-card.created-meetup {
-        background: linear-gradient(135deg, #D1FAE515 0%, #A7F3D015 100%);
+        background: var(--surface);
         border-left: 4px solid var(--success);
     }
 
     .meetup-card.invited-meetup {
-        background: linear-gradient(135deg, #DBEAFE15 0%, #93C5FD15 100%);
+        background: var(--surface);
         border-left: 4px solid var(--primary);
     }
 

@@ -17,7 +17,7 @@
     {
         <div class="card">
             <div class="empty-state">
-                <div class="empty-state-icon">❌</div>
+                <div class="empty-state-icon"><i class="bi bi-x-circle" aria-hidden="true"></i></div>
                 <h3 class="empty-state-title">Meetup Not Found</h3>
                 <p class="empty-state-description">
                     This meetup doesn't exist or you don't have permission to edit it.
@@ -31,7 +31,7 @@
         <div class="card fade-in">
             <div class="meetup-header">
                 <div class="meetup-header-content">
-                    <a href="/meetups/@MeetupId" class="btn-back">← Back to Details</a>
+                    <a href="/meetups/@MeetupId" class="btn-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Details</a>
                     <h1 class="meetup-detail-title">Edit Meetup</h1>
                 </div>
             </div>
@@ -59,7 +59,7 @@
                             onclick="showDeleteModal()"
                             class="btn btn-outline"
                             style="color: var(--danger); border-color: var(--danger);">
-                        🗑️ Delete
+                        <i class="bi bi-trash" aria-hidden="true"></i> Delete
                     </button>
                 </div>
             </EditForm>

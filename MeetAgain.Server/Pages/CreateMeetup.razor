@@ -17,7 +17,7 @@
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <div class="alert alert-error">
-                ⚠️ @errorMessage
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i> @errorMessage
             </div>
         }
 
@@ -57,7 +57,7 @@
                 {
                     <div class="form-group">
                         <label style="display: flex; align-items: center; justify-content: space-between;">
-                            <span>👥 Invite Groups (Optional)</span>
+                            <span>Invite Groups (Optional)</span>
                             <small style="color: var(--gray-600); font-weight: normal;">
                                 @selectedGroupIds.Count selected
                             </small>
@@ -73,7 +73,7 @@
                                                @onchange="@((ChangeEventArgs e) => ToggleGroupSelection(capturedGroupId, e))"
                                                style="margin-right: 0.75rem; cursor: pointer;" />
                                         <div style="display: flex; align-items: center; flex: 1;">
-                                            <div class="friend-avatar-small" style="background: var(--success);">
+                                            <div class="friend-avatar-small">
                                                 @GetGroupInitials(group.Name)
                                             </div>
                                             <div style="margin-left: 0.75rem; flex: 1; min-width: 0;">
@@ -97,7 +97,7 @@
                 {
                     <div class="form-group">
                         <label style="display: flex; align-items: center; justify-content: space-between;">
-                            <span>👥 Invite Friends (Optional)</span>
+                            <span>Invite Friends (Optional)</span>
                             <small style="color: var(--gray-600); font-weight: normal;">
                                 @selectedFriendIds.Count selected
                             </small>
@@ -146,7 +146,7 @@
             {
                 <div style="background: var(--gray-50); padding: 1rem; border-radius: var(--radius); margin-bottom: 1.5rem; text-align: center;">
                     <p style="color: var(--gray-600); margin: 0;">
-                        👥 No friends or groups yet.
+                        <i class="bi bi-people" aria-hidden="true"></i> No friends or groups yet.
                         <a href="/friends" style="color: var(--primary); text-decoration: none; font-weight: 600;">Add friends</a> or
                         <a href="/groups" style="color: var(--primary); text-decoration: none; font-weight: 600;">create groups</a> to invite them!
                     </p>
@@ -158,8 +158,8 @@
                  even before any friends are selected).                              -->
             <div class="smart-suggestions-card">
                 <div class="smart-suggestions-header">
-                    <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        💡 Smart Time Suggestions
+                    <h3 style="margin: 0; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                        Smart Time Suggestions
                     </h3>
                     <button type="button"
                             class="btn btn-find-times btn-sm"
@@ -169,7 +169,7 @@
                         {
                             <span class="loading-spinner" style="width: 0.875rem; height: 0.875rem; margin-right: 0.5rem;"></span>
                         }
-                        🔍 Find Best Times
+                        <i class="bi bi-search" aria-hidden="true"></i> Find Best Times
                     </button>
                 </div>
 
@@ -197,7 +197,7 @@
                 {
                     <div style="margin-top: 1rem;">
                         <p style="color: var(--success); font-weight: 600; margin-bottom: 1rem;">
-                            ✅ Best times based on everyone's availability:
+                             Best times based on everyone's availability:
                         </p>
 
                         <div class="suggestions-list">
@@ -230,7 +230,7 @@
 
                         <div style="background: var(--gray-50); padding: 0.75rem; border-radius: var(--radius); margin-top: 1rem;">
                             <small style="color: var(--gray-600);">
-                                💡 Click a suggestion to auto-fill the date and time below, or set them manually.
+                                 Click a suggestion to auto-fill the date and time below, or set them manually.
                             </small>
                         </div>
                     </div>
@@ -238,7 +238,7 @@
                 else
                 {
                     <div style="margin-top: 1rem; padding: 1rem; background: var(--warning-surface); border-radius: var(--radius);">
-                        <p style="color: var(--warning-text); margin: 0; font-weight: 600;">⚠️ No optimal times found</p>
+                        <p style="color: var(--warning-text); margin: 0; font-weight: 600;"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> No optimal times found</p>
                         <p style="color: var(--warning-text); margin: 0.5rem 0 0 0; font-size: 0.875rem;">
                             Try a wider date range or ask participants to update their
                             <a href="/settings/availability" style="color: var(--warning-text);">availability settings</a>.
@@ -266,7 +266,7 @@
 
             <!-- Preview -->
             <div class="preview-section">
-                <h3 class="preview-title">📋 Preview</h3>
+                <h3 class="preview-title">Preview</h3>
                 <div class="meetup-preview">
                     <div class="preview-header @(string.IsNullOrWhiteSpace(model.Title) ? "is-placeholder" : "")">
                         <strong>@(string.IsNullOrWhiteSpace(model.Title) ? "Meetup Title" : model.Title)</strong>
@@ -275,7 +275,7 @@
                         @(string.IsNullOrWhiteSpace(model.Description) ? "Meetup description will appear here..." : model.Description)
                     </p>
                     <div class="preview-datetime">
-                        <span>📅</span>
+                        <span><i class="bi bi-calendar3" aria-hidden="true"></i></span>
                         <span class="preview-datetime-label">When</span>
                         <span class="preview-datetime-value">@PreviewDateTime</span>
                     </div>
@@ -283,7 +283,7 @@
                     {
                         <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
                             <div style="font-weight: 600; color: var(--gray-700); margin-bottom: 0.5rem;">
-                                👥 Inviting:
+                                <i class="bi bi-people" aria-hidden="true"></i> Inviting:
                             </div>
 
                             @if (selectedGroupIds.Count > 0)
@@ -335,7 +335,7 @@
                     }
                     else
                     {
-                        <span>✨ Create Meetup</span>
+                        <span>Create Meetup</span>
                     }
                 </button>
                 <a href="/dashboard" class="btn btn-outline">Cancel</a>
@@ -358,7 +358,7 @@
         border: 2px solid var(--gray-200); border-radius: var(--radius);
         font-size: 1rem; transition: all 0.2s ease;
     }
-    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb),0.08); }
 
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
@@ -372,12 +372,12 @@
 
     .friend-avatar-small {
         width: 40px; height: 40px; border-radius: 50%;
-        background: var(--primary); color: white;
+        background: var(--gray-100); color: var(--ink);
         display: flex; align-items: center; justify-content: center;
-        font-weight: 600; font-size: 0.875rem; flex-shrink: 0;
+        font-weight: 600; font-size: 0.8125rem; flex-shrink: 0;
     }
     .friend-tag {
-        background: var(--primary); color: white;
+        background: var(--gray-100); color: var(--ink);
         padding: 0.25rem 0.75rem; border-radius: 1rem;
         font-size: 0.875rem; font-weight: 500;
     }
@@ -433,8 +433,8 @@
 
     .smart-suggestions-card {
         background: var(--surface);
-        border: 2px solid var(--primary-light);
-        border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem;
     }
     .smart-suggestions-header {
         display: flex; justify-content: space-between;

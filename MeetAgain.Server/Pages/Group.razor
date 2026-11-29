@@ -18,13 +18,13 @@
 else
 {
     <div class="welcome-section fade-in">
-        <h1>👥 Groups</h1>
+        <h1> Groups</h1>
         <p>Create and manage friend groups for easy meetup planning</p>
     </div>
 
     <div style="margin-bottom: 1.5rem;">
         <button class="btn btn-primary" @onclick="ShowCreateGroupModal">
-            ➕ Create New Group
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Create New Group
         </button>
     </div>
 
@@ -49,7 +49,7 @@ else
         <div class="card fade-in">
             <div class="card-body">
                 <div class="empty-state">
-                    <div class="empty-state-icon">👥</div>
+                    <div class="empty-state-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
                     <h3 class="empty-state-title">No Groups Yet</h3>
                     <p class="empty-state-description">
                         Create your first group to organize friends and simplify meetup planning
@@ -67,10 +67,10 @@ else
             @foreach (var group in groups)
             {
                 <div class="card fade-in group-card">
-                    <div class="card-header" style="background: var(--primary); color: white;">
+                    <div class="card-header">
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div style="flex: 1; min-width: 0;">
-                                <h3 style="margin: 0; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                     @group.Name
                                 </h3>
                                 @if (group.IsOwner)
@@ -97,15 +97,15 @@ else
 
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                             <button class="btn btn-primary btn-sm" @onclick="() => ViewGroupDetails(group.Id)">
-                                👁️ View Members
+                                <i class="bi bi-eye" aria-hidden="true"></i> View Members
                             </button>
                             @if (group.IsOwner)
                             {
                                 <button class="btn btn-outline btn-sm" @onclick="() => ShowAddMembersModal(group)">
-                                    ➕ Add Members
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Members
                                 </button>
-                                <button class="btn btn-danger btn-sm" @onclick="() => ShowDeleteGroupConfirmation(group)">
-                                    🗑️ Delete
+                                <button class="btn btn-danger-outline btn-sm" @onclick="() => ShowDeleteGroupConfirmation(group)">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Delete
                                 </button>
                             }
                         </div>
@@ -170,7 +170,7 @@ else
                     else
                     {
                         <p style="color: var(--gray-500); font-size: 0.875rem; margin-top: 0.5rem;">
-                            💡 Add friends first to invite them into groups.
+                             Add friends first to invite them into groups.
                         </p>
                     }
                 </div>
@@ -265,7 +265,7 @@ else
                                     @* FIX: Mark the owner and current user clearly *@
                                     @if (member.UserId == groupDetails.OwnerId)
                                     {
-                                        <span class="badge" style="background: var(--primary); color: white; font-size: 0.65rem;">Owner</span>
+                                        <span class="badge badge-gray" style="font-size: 0.65rem;">Owner</span>
                                     }
                                     @if (member.UserId == currentUserId)
                                     {

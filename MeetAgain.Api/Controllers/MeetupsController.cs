@@ -24,9 +24,27 @@ public class MeetupsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetMine() => Ok(await _svc.GetMyMeetupsAsync());
 
+    // Allowed RSVP values (the UI only sends these three).
+    private static readonly HashSet<string> AllowedRsvpStatuses = new() { "accepted", "declined", "maybe" };
+
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateMeetupRequest req)
-        => Ok(await _svc.CreateMeetupAsync(req.Model, req.InvitedFriendIds));
+    {
+        // Invitees must be the caller's friends (users/{uid}/friends/{friendId}).
+        var invited = req.InvitedFriendIds?.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
+        if (invited is { Count: > 0 })
+        {
+            var friendsRef = _db.Collection("users").Document(User.GetUid()).Collection("friends");
+            foreach (var friendId in invited)
+            {
+                var friendDoc = await friendsRef.Document(friendId).GetSnapshotAsync();
+                if (!friendDoc.Exists)
+                    return BadRequest(new { error = "Invitees must be your friends.", userId = friendId });
+            }
+        }
+
+        return Ok(await _svc.CreateMeetupAsync(req.Model, invited));
+    }
 
     [HttpGet("{id}/detail")]
     public async Task<IActionResult> Detail(string id)
@@ -56,7 +74,13 @@ public class MeetupsController : ControllerBase
 
     [HttpPost("{id}/respond")]
     public async Task<IActionResult> Respond(string id, [FromBody] RespondRequest req)
-        => Ok(await _svc.RespondToMeetupAsync(id, req.Status));
+    {
+        var status = req.Status?.Trim().ToLowerInvariant() ?? "";
+        if (!AllowedRsvpStatuses.Contains(status))
+            return BadRequest(new { error = "Status must be accepted, declined or maybe." });
+
+        return Ok(await _svc.RespondToMeetupAsync(id, status));
+    }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(string id, [FromBody] Meetup meetup)

@@ -11,7 +11,7 @@ MeetAgain helps friends find a time to meet. This branch separates the Blazor fr
 
 ## Current status
 
-Last updated: November 10, 2026
+Last updated: November 30, 2026
 
 | Area | Status |
 |---|---|
@@ -20,9 +20,13 @@ Last updated: November 10, 2026
 | Web app free of Firestore and the Firebase Admin SDK | Done. The `FirebaseAdmin` and `Google.Cloud.Firestore` packages, `FirestoreService` and `Diagnostic.razor` are removed |
 | Solution builds | Passing (0 errors, 0 warnings) |
 | API protection (anonymous requests) | Verified: `/health` returns 200; `/api/meetups`, `/api/users/me`, `/api/friends` and `/api/notifications/unread-count` return 401 without a token; an invalid token returns 401 `invalid_token` |
-| API with a valid token | In progress (authenticated requests still to be confirmed) |
-| Browser tests (register, login, edit meetup, dashboard) | In progress |
-| Commit and push of the Stage D changes | Pending |
+| API with a valid token | Done: 28 automated checks with two test accounts (friends, availability, best times, meetup create/RSVP/edit/delete, notifications, permission checks) |
+| Browser tests | Done: login and all 8 pages load for both test accounts in Chrome, no errors (also fixed the always-visible "An unhandled error has occurred" banner) |
+| Stage D changes committed | Done (`3ad03c7`) |
+| Meetup invitees limited to the caller's friends; RSVP status limited to `accepted`/`declined`/`maybe` | Done in code |
+| Anonymous `/` endpoint for Elastic Beanstalk health checks | Done |
+| CORS policy (`Cors:AllowedOrigins`, none allowed by default) | Done in code |
+| Deployment zips (`publish/meetagain-api.zip`, `publish/meetagain-web.zip`, each with a Procfile) | Built locally |
 | API deployed as its own Elastic Beanstalk environment | Not started |
 | Web environment pointed at the API (`Api__BaseUrl`) | Not started |
 | Load balancer + HTTPS (AWS Certificate Manager) | Planned |
@@ -112,6 +116,7 @@ All endpoints require a valid Firebase ID token except `/health`.
 
 | Method | Route | Description |
 |---|---|---|
+| GET | `/` | Health check for the load balancer (anonymous) |
 | GET | `/health` | Health check (anonymous) |
 | GET | `/api/me` | Get signed-in user info (authorized) |
 
@@ -185,9 +190,10 @@ All endpoints require a valid Firebase ID token except `/health`.
 - Meetup update and delete check ownership against the stored meetup, not the client's copy. Meetup detail is limited to the creator and participants.
 - The web server only checks a token's expiry, issuer and audience to build the UI's claims. It does not verify the signature. The API verifies the signature on every call.
 
+- `POST /api/meetups` returns 400 if any invitee is not in the caller's friends list.
+- `POST /api/meetups/{id}/respond` returns 400 unless the status is `accepted`, `declined` or `maybe`.
+
 **Known items to review**
-- `POST /api/meetups` accepts any user ID as an invitee. It should be limited to the caller's friends.
-- `POST /api/meetups/{id}/respond` accepts any text as an RSVP status. It should allow only `accepted`, `declined` and `maybe`.
 - Blazor's protected browser storage uses ASP.NET Data Protection keys that live on the instance's disk by default, so users are signed out after a redeploy or when running more than one instance.
 - If the web environment ever runs on more than one instance, the load balancer needs sticky sessions because Blazor Server keeps a SignalR connection to one instance.
 
@@ -195,11 +201,29 @@ All endpoints require a valid Firebase ID token except `/health`.
 
 ## Deployment plan
 
-1. Create a second Elastic Beanstalk environment for `MeetAgain.Api` with the Firebase credentials as environment properties.
-2. Set `Api__BaseUrl`, `Firebase__ApiKey` and `Firebase__ProjectId` on the web environment.
-3. Test the web environment against the deployed API, then switch over from the single app.
-4. Add a load balancer with an AWS Certificate Manager certificate for HTTPS.
-5. Move the Firebase service-account credentials into AWS Secrets Manager.
+Build the upload zips (from the solution folder):
+
+```bash
+dotnet publish MeetAgain.Api    -c Release -o publish/api
+dotnet publish MeetAgain.Server -c Release -o publish/web
+# add a Procfile to each folder (web: dotnet MeetAgain.Api.dll / web: dotnet MeetAgain.Server.dll)
+# zip the CONTENTS of each folder (not the folder itself) with forward-slash paths
+```
+
+1. **API environment.** In the Elastic Beanstalk console, create a new environment in the same application (platform: .NET 9 on Amazon Linux 2023) and upload `meetagain-api.zip`. Environment properties:
+   - `FIREBASE_CREDENTIALS_B64` = base64 of the service-account JSON (same value as the live app)
+   - `Firebase__ProjectId` = `meetagain-50f2b`
+   - Check: `http://<api-env-url>/health` returns `{"status":"ok"}` and `/api/meetups` returns 401.
+2. **Web environment (staging).** Create a second new environment and upload `meetagain-web.zip`. Environment properties:
+   - `Api__BaseUrl` = `http://<api-env-url>`
+   - `Firebase__ApiKey` = the public web key
+   - `Firebase__ProjectId` = `meetagain-50f2b`
+   - No Firebase service-account credentials on this environment.
+3. **Test** the staging web environment: register, log in, add a friend, create a group, set availability, create a meetup with suggested times, RSVP, edit and delete, notifications. Watch both environments' logs in CloudWatch.
+4. **Switch over.** Use *Swap environment domains* between the staging web environment and the live single app, so the public URL now serves the split version. Keep the old environment for a few days as a rollback (swap back), then terminate it.
+5. **HTTPS.** Add a load balancer with an AWS Certificate Manager certificate. Enable sticky sessions on the web environment if it ever runs more than one instance.
+6. **Secrets Manager.** Move `FIREBASE_CREDENTIALS_B64` into AWS Secrets Manager.
+7. **Lock down the API (optional).** Allow inbound traffic to the API's security group only from the web environment's security group.
 
 ---
 

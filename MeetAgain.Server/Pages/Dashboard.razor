@@ -21,9 +21,23 @@
 else
 {
     <!-- Welcome Section -->
-    <div class="welcome-section fade-in">
-        <h1>Welcome back, @displayName! 👋</h1>
-        <p>Here's what's happening with your meetups and connections</p>
+    <div class="welcome-hero">
+        <div>
+            <span class="hero-eyebrow">Good to see you again</span>
+            <h1>Welcome back, @displayName!</h1>
+            <p>Here's what's happening with your meetups and friends.</p>
+            <div class="hero-pills" aria-hidden="true">
+                <span class="hero-pill cream">Friends</span>
+                <span class="hero-pill mustard">Reliable</span>
+                <span class="hero-pill sage">Connection</span>
+                <span class="hero-pill mustard">Together</span>
+            </div>
+            <div class="hero-actions">
+                <a href="/create-meetup" class="btn btn-accent"><i class="bi bi-plus-lg" aria-hidden="true"></i> Plan a meetup</a>
+                <a href="/settings/availability" class="btn btn-hero-ghost"><i class="bi bi-clock" aria-hidden="true"></i> Set availability</a>
+            </div>
+        </div>
+        <img class="welcome-hero-logo" src="/assets/meetAgain.png" alt="" />
     </div>
 
     <!-- Stats Grid -->
@@ -55,7 +69,7 @@ else
             <div class="stat-description">Communities you're part of</div>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card total">
             <div class="stat-label">Total Meetups</div>
             <div class="stat-value">@meetups.Count</div>
             <div class="stat-description">All time</div>
@@ -67,15 +81,15 @@ else
         <div class="card-header">
             <h2 class="card-title">Quick Actions</h2>
         </div>
-        <div class="flex space-x-4">
+        <div class="flex" style="flex-wrap: wrap; gap: 0.75rem;">
             <a href="/create-meetup" class="btn btn-primary">
-                ➕ Create Meetup
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Create Meetup
             </a>
             <a href="/friends" class="btn btn-secondary">
-                👥 Manage Friends
+                <i class="bi bi-people" aria-hidden="true"></i> Manage Friends
             </a>
             <a href="/groups" class="btn btn-outline">
-                👨‍👩‍👧‍👦 View Groups
+                <i class="bi bi-collection" aria-hidden="true"></i> View Groups
             </a>
         </div>
     </div>
@@ -87,7 +101,7 @@ else
             @if (upcoming.Any())
             {
                 <a href="/meetups" style="color: var(--primary); font-weight: 600; font-size: 0.875rem; text-decoration: none;">
-                    View All →
+                    View all <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             }
         </div>
@@ -95,7 +109,7 @@ else
         @if (!upcoming.Any())
         {
             <div class="empty-state">
-                <div class="empty-state-icon">📅</div>
+                <div class="empty-state-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></div>
                 <h3 class="empty-state-title">No Upcoming Meetups</h3>
                 <p class="empty-state-description">
                     Create your first meetup and start connecting with friends!
@@ -170,7 +184,7 @@ else
             @if (!string.IsNullOrEmpty(deleteMessage))
             {
                 <div class="alert-banner @(deleteSuccess ? "alert-banner-success" : "alert-banner-error")">
-                    @(deleteSuccess ? "✅" : "⚠️") @deleteMessage
+                    <i class="bi @(deleteSuccess ? "bi-check-circle" : "bi-exclamation-circle")" aria-hidden="true"></i> @deleteMessage
                 </div>
             }
 
@@ -197,7 +211,7 @@ else
                                     @meetup.EventDateTime.ToLocalTime().ToString("MMMM dd, yyyy 'at' h:mm tt")
                                 </div>
                                 <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-                                    <span class="badge badge-gray-light">✓ Completed</span>
+                                    <span class="badge badge-gray-light">Completed</span>
                                     @if (meetup.IsCreator)
                                     {
                                         <span class="badge badge-success">Your meetup</span>
@@ -243,7 +257,7 @@ else
                                         <button class="btn btn-outline-danger btn-sm"
                                                 title="Delete this past meetup"
                                                 @onclick="() => RequestDelete(meetup.Id)">
-                                            🗑 Delete
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
                                         </button>
                                     }
                                 </div>
@@ -516,3 +530,4 @@ else
         }
     }
 }
+

@@ -75,6 +75,21 @@ builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 
 // ------------------------------------------------------
+// NEW – CORS: lets BROWSER apps on other origins call this API.
+// Only the origins listed in Cors:AllowedOrigins are allowed. With none configured, no browser
+// origin is allowed (the Blazor web server calls the API server-to-server and doesn't need CORS).
+//   Laptop test:  export Cors__AllowedOrigins__0=http://localhost:3000
+//   AWS:          environment property Cors__AllowedOrigins__0 = https://your-other-app.example.com
+// ------------------------------------------------------
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                     ?? Array.Empty<string>();
+builder.Services.AddCors(options =>
+    options.AddPolicy("Clients", policy =>
+        policy.WithOrigins(allowedOrigins)
+              .WithHeaders("Authorization", "Content-Type")
+              .WithMethods("GET", "POST", "PUT", "DELETE")));
+
+// ------------------------------------------------------
 // Business logic (moved over from the web app)
 // ------------------------------------------------------
 builder.Services.AddScoped<CurrentUserAccessor>();
@@ -88,11 +103,15 @@ builder.Services.AddScoped<AvailabilityService>();
 
 var app = builder.Build();
 
+app.UseCors("Clients");          // NEW – must come before authentication/authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
 // Open endpoint for checking that the server is up
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+
+// Elastic Beanstalk / load balancer health checks hit "/" by default
+app.MapGet("/", () => Results.Ok(new { service = "MeetAgain.Api", status = "ok" })).AllowAnonymous();
 
 // Smoke test for token validation: returns the signed-in user's id
 app.MapGet("/api/me", (ClaimsPrincipal user) => Results.Ok(new { uid = user.GetUid() }))

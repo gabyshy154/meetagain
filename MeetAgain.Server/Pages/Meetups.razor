@@ -11,7 +11,7 @@
             <p class="page-subtitle">View and manage all your scheduled meetups</p>
         </div>
         <a href="/create-meetup" class="btn btn-primary" style="text-decoration: none;">
-            ➕ New Meetup
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> New Meetup
         </a>
     </div>
 
@@ -26,7 +26,7 @@
     {
         <div class="card">
             <div class="empty-state">
-                <div class="empty-state-icon">📅</div>
+                <div class="empty-state-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></div>
                 <h3 class="empty-state-title">No Meetups Yet</h3>
                 <p class="empty-state-description">
                     Get started by creating your first meetup with friends!
@@ -83,7 +83,7 @@
                                     @* FIX: Show "Organizer" badge for the creator *@
                                     @if (meetup.IsCreator)
                                     {
-                                        <span class="badge" style="background: #EDE9FE; color: #5B21B6;">Organizer</span>
+                                        <span class="badge badge-gray">Organizer</span>
                                     }
                                 </div>
                             </div>
@@ -96,10 +96,10 @@
 
                             <div class="meetup-item-footer">
                                 <span class="meetup-item-date">
-                                    📅 @meetup.EventDateTime.ToLocalTime().ToString("MMMM dd, yyyy")
+                                    <i class="bi bi-calendar3" aria-hidden="true"></i> @meetup.EventDateTime.ToLocalTime().ToString("MMMM dd, yyyy")
                                 </span>
                                 <span class="meetup-item-time">
-                                    🕐 @meetup.EventDateTime.ToLocalTime().ToString("h:mm tt")
+                                    <i class="bi bi-clock" aria-hidden="true"></i> @meetup.EventDateTime.ToLocalTime().ToString("h:mm tt")
                                 </span>
                                 @if (!IsPast(meetup))
                                 {
@@ -118,14 +118,14 @@
                             @if (!IsPast(meetup))
                             {
                                 <a href="/meetups/@meetup.Id/edit" class="btn-icon" title="Edit meetup" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">
-                                    ✏️
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
                                 </a>
                             }
                             <button class="btn-icon"
                                     title="Delete meetup"
                                     @onclick="() => ShowDeleteConfirm(meetup)"
                                     style="color: var(--danger);">
-                                🗑️
+                                <i class="bi bi-trash" aria-hidden="true"></i>
                             </button>
                         </div>
                     }
@@ -149,7 +149,7 @@
             @if (!string.IsNullOrEmpty(deleteError))
             {
                 <div class="alert-error" style="margin-bottom: 1rem; padding: 0.75rem; border-radius: var(--radius);">
-                    ⚠️ @deleteError
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i> @deleteError
                 </div>
             }
 
