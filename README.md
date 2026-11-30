@@ -30,6 +30,7 @@ Last updated: November 30, 2026
 | Anonymous `/` endpoint for Elastic Beanstalk health checks | Done |
 | CORS policy (`Cors:AllowedOrigins`, none allowed by default) | Done in code |
 | UI redesign (brand palette, logo, icons instead of emoji) | Done, see [UI design](#ui-design) |
+| RSVP buttons (Going / Maybe / Can't go) and "Who's coming" list on the meetup page | Done (the API supported RSVP before, but no page offered it) |
 | Deployment zips (`publish/meetagain-api.zip`, `publish/meetagain-web.zip`, each with a Procfile) | Built locally |
 | API deployed as its own Elastic Beanstalk environment | Not started |
 | Web environment pointed at the API (`Api__BaseUrl`) | Not started |
@@ -207,6 +208,7 @@ All endpoints require a valid Firebase ID token except `/` and `/health`.
 - `POST /api/meetups/{id}/respond` returns 400 unless the status is `accepted`, `declined` or `maybe`.
 
 **Known items to review**
+- Time zones: Blazor Server formats times with the server's clock, which is UTC on AWS. Meetup times display as entered, but the countdown and the "past event" check are 8 hours off for users in the Philippines. Fix by storing the user's time zone (or converting in the browser).
 - Scheduling algorithm: if one participant has a meetup at a given time, every participant is treated as busy then (the conflict check does not filter by person).
 - `POST /api/availability/best-times` accepts any user IDs, so it could reveal a non-friend's free times. It should be limited to the caller and their friends.
 - Blazor's protected browser storage uses ASP.NET Data Protection keys that live on the instance's disk by default, so users are signed out after a redeploy or when running more than one instance.

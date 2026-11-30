@@ -83,6 +83,77 @@
             </div>
         </div>
 
+        @if (!isCreator && !IsPast())
+        {
+            <div class="card fade-in rsvp-card">
+                <h2 class="section-title" style="margin-bottom: 0.25rem;">Are you going?</h2>
+                <p class="rsvp-sub">
+                    @if (string.IsNullOrEmpty(myStatus) || myStatus == "invited")
+                    {
+                        @:Let @meetup.CreatorName know if you can make it.
+                    }
+                    else
+                    {
+                        @:Your answer: <strong>@RsvpLabel(myStatus)</strong>. You can change it any time.
+                    }
+                </p>
+                <div class="rsvp-options" role="group" aria-label="RSVP">
+                    <button type="button" class="rsvp-option going @(myStatus == "accepted" ? "selected" : "")"
+                            aria-pressed="@(myStatus == "accepted" ? "true" : "false")" disabled="@isResponding"
+                            @onclick='() => Respond("accepted")'>
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Going
+                    </button>
+                    <button type="button" class="rsvp-option maybe @(myStatus == "maybe" ? "selected" : "")"
+                            aria-pressed="@(myStatus == "maybe" ? "true" : "false")" disabled="@isResponding"
+                            @onclick='() => Respond("maybe")'>
+                        <i class="bi bi-question-lg" aria-hidden="true"></i> Maybe
+                    </button>
+                    <button type="button" class="rsvp-option declined @(myStatus == "declined" ? "selected" : "")"
+                            aria-pressed="@(myStatus == "declined" ? "true" : "false")" disabled="@isResponding"
+                            @onclick='() => Respond("declined")'>
+                        <i class="bi bi-x-lg" aria-hidden="true"></i> Can&#39;t go
+                    </button>
+                </div>
+                @if (!string.IsNullOrEmpty(rsvpMessage))
+                {
+                    <p class="rsvp-message @(rsvpError ? "error" : "")" role="status">@rsvpMessage</p>
+                }
+            </div>
+        }
+
+        <div class="card fade-in">
+            <h2 class="section-title">Who&#39;s coming</h2>
+            @if (participants.Count == 0)
+            {
+                <p class="rsvp-sub">No participants yet.</p>
+            }
+            else
+            {
+                <p class="rsvp-sub" style="margin-bottom: 1rem;">
+                    @CountOf("accepted") going · @CountOf("maybe") maybe · @CountOf("declined") can&#39;t go · @CountOf("invited") not answered
+                </p>
+                <ul class="participant-list">
+                    @foreach (var p in participants
+                        .OrderBy(x => x.UserId == meetup.CreatorUserId ? 0 : 1)
+                        .ThenBy(x => StatusOrder(x.Status))
+                        .ThenBy(x => x.Name))
+                    {
+                        <li class="participant-row">
+                            <span class="participant-avatar">@Initials(p.Name)</span>
+                            <span class="participant-name">
+                                @(string.IsNullOrWhiteSpace(p.Name) ? p.Email : p.Name)
+                                @if (p.UserId == meetup.CreatorUserId)
+                                {
+                                    <span class="badge badge-gray" style="margin-left: 0.4rem; font-size: 0.7rem;">Organizer</span>
+                                }
+                            </span>
+                            <span class="rsvp-badge @RsvpClass(p.Status)">@RsvpLabel(p.Status)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
         <div class="card fade-in">
             <h2 class="section-title">Description</h2>
             <p class="meetup-description">@meetup.Description</p>
@@ -329,6 +400,36 @@
         border-left: 4px solid var(--danger);
     }
 
+    /* RSVP */
+    .rsvp-card { border: 1px solid var(--brand-mustard, #FBB800); }
+    .rsvp-sub { color: var(--text-secondary); font-size: 0.9rem; margin: 0; }
+    .rsvp-options { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+    .rsvp-option {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        padding: 0.55rem 1.1rem; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+        font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .rsvp-option:hover:not(:disabled) { background: var(--gray-100); }
+    .rsvp-option.going.selected    { background: var(--brand-sage, #5E6650);    border-color: var(--brand-sage, #5E6650);    color: #FFFBF5; }
+    .rsvp-option.maybe.selected    { background: var(--brand-mustard, #FBB800); border-color: var(--brand-mustard, #FBB800); color: #1F2019; }
+    .rsvp-option.declined.selected { background: var(--danger-surface);         border-color: var(--danger);                 color: var(--danger-text); }
+    .rsvp-option:disabled { opacity: 0.6; cursor: wait; }
+    .rsvp-message { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--success-text); }
+    .rsvp-message.error { color: var(--danger-text); }
+
+    .participant-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .participant-row {
+        display: flex; align-items: center; gap: 0.75rem;
+        padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .participant-avatar {
+        width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--gray-100); color: var(--ink); font-weight: 600; font-size: 0.8rem;
+    }
+    .participant-name { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
     @@media (max-width: 640px) {
         .meetup-header { flex-direction: column; }
         .meetup-actions { width: 100%; }
@@ -341,7 +442,13 @@
     private Meetup? meetup;
     private bool loading = true;
     private bool isCreator = false;
-    private string currentUserId = "";
+    private List<MeetupParticipant> participants = new();
+
+    // RSVP state
+    private string myStatus = "";
+    private bool isResponding = false;
+    private string rsvpMessage = "";
+    private bool rsvpError = false;
 
     // Delete modal state (Blazor, not JS)
     private bool showDeleteModal = false;
@@ -359,21 +466,17 @@
             return;
         }
 
-        // FIX: Capture current user ID so we can compare with meetup creator
-        currentUserId = principal
-            .FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
-
-        Console.WriteLine($"MeetupDetail: current user uid = {currentUserId}");
-
         try
         {
-            meetup = await MeetupService.GetMeetupByIdAsync(MeetupId);
-
-            if (meetup != null)
+            // The detail endpoint returns the meetup, its participants, whether the caller
+            // is the creator and the caller's own RSVP status (creator/participants only).
+            var detail = await MeetupService.GetMeetupDetailAsync(MeetupId);
+            if (detail != null)
             {
-                // FIX: Determine if the logged-in user is the creator
-                isCreator = meetup.CreatorUserId == currentUserId;
-                Console.WriteLine($"MeetupDetail: creator={meetup.CreatorUserId}, isCreator={isCreator}");
+                meetup = detail.Meetup;
+                isCreator = detail.IsCreator;
+                participants = detail.Participants ?? new();
+                myStatus = detail.MyRSVPStatus ?? "";
             }
         }
         catch (Exception ex)
@@ -420,6 +523,75 @@
         {
             isDeleting = false;
         }
+    }
+
+    private async Task Respond(string status)
+    {
+        if (meetup == null || isCreator || isResponding) return;
+
+        isResponding = true;
+        rsvpMessage = "";
+        rsvpError = false;
+        try
+        {
+            if (await MeetupService.RespondToMeetupAsync(MeetupId, status))
+            {
+                myStatus = status;
+                rsvpMessage = $"Saved: {RsvpLabel(status)}. {meetup.CreatorName} has been notified.";
+
+                // Refresh the participant list so "Who's coming" reflects the change
+                var detail = await MeetupService.GetMeetupDetailAsync(MeetupId);
+                if (detail != null) participants = detail.Participants ?? participants;
+            }
+            else
+            {
+                rsvpError = true;
+                rsvpMessage = "Couldn't save your answer. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            rsvpError = true;
+            rsvpMessage = "Couldn't save your answer. Please try again.";
+            Console.WriteLine($"MeetupDetail: RSVP error - {ex.Message}");
+        }
+        finally
+        {
+            isResponding = false;
+        }
+    }
+
+    private int CountOf(string status) =>
+        participants.Count(p => string.Equals(p.Status, status, StringComparison.OrdinalIgnoreCase));
+
+    private static int StatusOrder(string? s) => s switch
+    {
+        "accepted" => 0, "maybe" => 1, "invited" => 2, "declined" => 3, _ => 4
+    };
+
+    private static string RsvpLabel(string? s) => s switch
+    {
+        "accepted" => "Going",
+        "maybe"    => "Maybe",
+        "declined" => "Can't go",
+        _          => "Not answered"
+    };
+
+    private static string RsvpClass(string? s) => s switch
+    {
+        "accepted" => "rsvp-accepted",
+        "maybe"    => "rsvp-maybe",
+        "declined" => "rsvp-declined",
+        _          => "rsvp-other"
+    };
+
+    private static string Initials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 1
+            ? parts[0].Substring(0, 1).ToUpperInvariant()
+            : (parts[0][0].ToString() + parts[^1][0]).ToUpperInvariant();
     }
 
     private bool IsPast() => meetup?.EventDateTime.ToLocalTime() < DateTime.Now;
